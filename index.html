@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="robots" content="noindex, nofollow">
+<title>HDD 3D Cutaway</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work
+   IDEA engineering datasheet: a geotechnical block model cut along the drill line
+   PICTURE the 3D terrain block with the cut face showing strata, pipe and as-drilled rods
+   COLOUR white / near-black, cobalt title strip, soil tans, creek blue, drilled red
+   TYPE Space Grotesk + Inter
+   LAYOUT title strip, full-width 3D viewport, controls row, then legend + rod readout + notes */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0a0d18);--ink:light-dark(#11131a,#e8ebf5);--mute:light-dark(#555b6b,#9aa2b8);--line:light-dark(#d8dce6,#262c40);--zone:light-dark(#eef2ff,#141a2e);--cobalt:#1240e0;--red:#c51b8a;--a2:#e2cf96;--b:#b8935a;--water:#5aa9e6;--gw:#1f78b4}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.strip{background:var(--cobalt);color:#fff;padding-block:18px 16px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));display:flex;flex-wrap:wrap;gap:8px 32px;align-items:end;justify-content:space-between}
+h1{font:600 clamp(24px,3.2vw,36px)/1.08 'Space Grotesk',sans-serif;letter-spacing:-.02em;margin:0}
+.strip p{margin:4px 0 0;opacity:.88;font-size:14px}
+.kpis{display:flex;gap:22px;flex-wrap:wrap}
+.kpi b{display:block;font:600 22px/1.1 'Space Grotesk',sans-serif;white-space:nowrap}
+.kpi span{font-size:12.5px;opacity:.85}
+.view{position:relative;height:min(68svh,640px);min-height:380px;background:var(--zone);border-bottom:1px solid var(--line);overflow:hidden;touch-action:none}
+.view canvas{display:block;width:100%;height:100%}
+#labels{position:absolute;inset:0;pointer-events:none}
+.tip{position:absolute;pointer-events:none;transform:translate(12px,-130%);background:#11131a;color:#fff;font:600 13px/1.2 Inter,sans-serif;padding:5px 8px;border-radius:4px;white-space:nowrap;z-index:3}
+.tip span{font-weight:400;opacity:.8}
+.pop{position:absolute;z-index:4;width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 14px 10px;font-size:13.5px}
+.pop h3{font:600 17px/1.2 'Space Grotesk',sans-serif;margin:0 28px 2px 0}
+.pop .sub{color:var(--mute);font-size:12.5px;margin-bottom:6px}
+.pop h4{font:600 12.5px Inter,sans-serif;color:var(--mute);margin:10px 0 2px}
+.pop table{font-size:13.5px}.pop td{padding:3px 0}
+.pop .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:4px}
+.pop .x:hover{background:var(--zone)}
+.pop .good{color:#1a7f37}.pop .warn{color:#b35900}
+@media(max-width:560px){.pop{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:70%}}
+.lb{position:absolute;transform:translate(-50%,-100%);font:500 12.5px/1.2 Inter,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-radius:3px;white-space:nowrap}
+.lb.tick{background:none;padding:0;color:var(--mute);font-size:11.5px;transform:translate(-100%,-50%)}
+.lb.sta{background:none;color:var(--mute);font-size:11.5px;transform:translate(-50%,4px)}
+.lb.red{color:#fff;background:var(--red)}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 22px;align-items:center;padding-block:12px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px));border-bottom:1px solid var(--line)}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.grp>span{font-size:13px;color:var(--mute);margin-right:2px}
+button.s{font:500 14px Inter,sans-serif;min-height:38px;padding:0 12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:4px;cursor:pointer}
+button.s[aria-pressed=true]{background:var(--cobalt);border-color:var(--cobalt);color:#fff}
+label.t{display:flex;gap:6px;align-items:center;font-size:14px;min-height:38px;cursor:pointer}
+label.t input{width:18px;height:18px;accent-color:var(--cobalt)}
+.below{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) minmax(0,1.2fr);gap:28px;padding-block:22px 36px;padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+h2{font:600 17px/1.2 'Space Grotesk',sans-serif;margin:0 0 10px}
+.leg{display:grid;gap:7px;font-size:14px}
+.leg i{display:inline-block;width:22px;height:12px;margin-right:8px;vertical-align:-1px;border-radius:2px}
+.leg i.ln{height:3px;vertical-align:3px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:5px 0;border-bottom:1px solid var(--line)}
+td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.notes{font-size:13.5px;color:var(--mute);margin:0;padding-left:18px}
+.notes li{margin-bottom:6px}
+.hint{font-size:13px;color:var(--mute);margin:8px 0 0}
+@media(max-width:820px){.below{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.below>div:last-child{grid-column:1/-1}}
+@media(max-width:560px){.below{grid-template-columns:minmax(0,1fr)}.view{height:56svh}.kpis{gap:16px}}
+</style>
+
+<header class="strip">
+  <div>
+    <h1>HDD 3D cutaway</h1>
+    <p>20" DIPS DR11 HDPE creek crossing, STA A10+59 to A19+36 · ground from plan contours · soils from two borings</p>
+  </div>
+  <div class="kpis">
+    <div class="kpi"><b id="k1">Rod 21</b><span>latest logged rod</span></div>
+    <div class="kpi"><b id="k2">El 40.7</b><span>est. head centerline</span></div>
+    <div class="kpi"><b id="k3">−1.2 ft</b><span>vs original plan</span></div>
+  </div>
+</header>
+
+<div class="view" id="view"><div id="load">Loading terrain…</div><div id="labels"></div><div class="tip" id="tip" hidden></div><div class="pop" id="pop" hidden role="dialog" aria-label="Rod details"></div></div>
+
+<div class="ctrl">
+  <div class="grp" id="ve"><span>Vertical scale</span><button class="s" data-v="1">1×</button><button class="s" data-v="2">2×</button><button class="s" data-v="3" aria-pressed="true">3×</button><button class="s" data-v="5">5×</button></div>
+  <div class="grp" id="cam"><span>View</span><button class="s" data-c="cut" aria-pressed="true">Cut face</button><button class="s" data-c="iso">Isometric</button><button class="s" data-c="top">Plan</button></div>
+  <div class="grp">
+    <label class="t"><input type="checkbox" id="tCut" checked>Cutaway</label>
+    <label class="t"><input type="checkbox" id="tCon" checked>Contours</label>
+    <label class="t"><input type="checkbox" id="tGw" checked>Groundwater</label>
+    <label class="t"><input type="checkbox" id="tRod" checked>As-drilled</label>
+    <label class="t"><input type="checkbox" id="tFeat" checked>Plan features</label>
+    <label class="t"><input type="checkbox" id="tStr">Straight-exit option</label>
+  </div>
+  <div class="grp" id="lg"><span>Labels</span>
+    <label class="t"><input type="checkbox" data-g="scale" checked>Elevations &amp; stations</label>
+    <label class="t"><input type="checkbox" data-g="bore" checked>Bore &amp; rods</label>
+    <label class="t"><input type="checkbox" data-g="soil" checked>Borings &amp; creek</label>
+    <label class="t"><input type="checkbox" data-g="feat" checked>Road</label>
+  </div>
+</div>
+
+<section class="below">
+  <div>
+    <h2>Legend</h2>
+    <div class="leg">
+      <div><i style="background:var(--a2)"></i>Layer A2 – loose silty sand (SM / SP-SM), N 0–17</div>
+      <div><i style="background:var(--b)"></i>Layer B – dense SP-SM, N 20–50+</div>
+      <div><i style="background:var(--water)"></i>Creek, water surface El 68.4</div>
+      <div><i class="ln" style="background:var(--gw)"></i>Groundwater (73.2 at Boring 1, 77.0 at Boring 2)</div>
+      <div><i style="background:#8b8f99"></i>Original plan 20" pipe (drawn 1.2× for visibility)</div>
+      <div><i style="background:var(--red)"></i>As-drilled rods 1–21 (pitch integration from El 87.31)</div>
+      <div><i style="background:#f08c2b"></i>Straight-exit option (no horizontal bend)</div>
+      <div><i style="background:#55585e"></i>Road pavement</div>
+      <div><i style="background:#a9a9a2"></i>Triple storm culverts with 6" concrete headwalls</div>
+      <div><i style="background:#1240e0;opacity:.5"></i>Drill setup areas</div>
+      <div><i class="ln" style="background:#2f6b2f"></i>Tree line · <span style="color:#3a9a3a">dashed green</span> environmental buffer and wetland limits</div>
+      <div><i class="ln" style="background:#777"></i>Fence / guardrail (○ line on plan)</div>
+    </div>
+    <p class="hint">Drag to orbit, pinch or scroll to zoom, two-finger drag to pan. Hover a magenta joint to see its number; click or tap it for all of its rod data. In cutaway mode the ground in front of the cut is see-through so the road stays visible.</p>
+  </div>
+  <div>
+    <h2 id="rodT">Rod 21</h2>
+    <table><tbody id="rodTb"></tbody></table>
+  </div>
+  <div>
+    <h2>How this was built</h2>
+    <ul class="notes">
+      <li>Ground: dashed existing contours pulled from the plan views, each labelled by where it crosses the profile's existing grade, then gridded at 3 ft. Contours that never cross the drill line were left out, so the far edges are smoothed.</li>
+      <li>Creek channel carved along the culvert line. Bed is set at El 67.7 from the culvert inverts, dropping to El 63.76 only where the profile's 21 ft cover note puts it at the drill line.</li>
+      <li>Road, tree line, R/W, buffer, culverts and setup areas traced from the plans to about ±2 ft. Road surface elevations come from the 80/85/90 contour labels where they cross the road. Shoulders hold road grade for 7 ft past each edge of pavement, then slope down to the culvert headwall tops (about El 74) at the creek and at 2:1 to natural ground elsewhere.</li>
+      <li>Ground south of the road has no contour data here and is filled in roughly.</li>
+      <li>Borings placed at their plan symbols: Boring 1 at STA 13+64, 19 ft left; Boring 2 at STA 17+00, 14 ft left. Layer contact and groundwater run straight between them and level beyond.</li>
+      <li>Rods are placed left or right of the dropline by the smoothed GPS offsets: locator GPS averaged over 5 rods, then weighted against the locator's ±2 ft tolerance on the dropline. Every rod lands within 1.5 ft of the line.</li>
+    </ul>
+  </div>
+</section>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="data.js"></script>
+<script>
+{
+const view=document.getElementById('view'),labels=document.getElementById('labels');
+const css=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+const lerp=(a,b,t)=>a+(b-a)*t;
+const interp=(x,xs,ys)=>x<=xs[0]?ys[0]:x>=xs[xs.length-1]?ys[ys.length-1]:(()=>{let i=1;while(xs[i]<x)i++;return lerp(ys[i-1],ys[i],(x-xs[i-1])/(xs[i]-xs[i-1]))})();
+const hz=x=>{const h=x-1772.36;if(h<=0)return 0;if(h<=107.45)return 1100*(1-Math.cos(h/1100));const b=107.45/1100;return 1100*(1-Math.cos(b))+(h-107.45)*Math.sin(b)};
+const contact=x=>interp(x,[1364,1700.2],[64,69]);
+const gwt=x=>interp(x,[1364,1700.2],[73.2,77.0]);
+const staTxt=x=>`${Math.floor(x/100)}+${(x%100).toFixed(0).padStart(2,'0')}`;
+let D,zAt,ve=3,group,renderer,scene,camera,controls,south=[],conN=[],conS=[],gwL=[],rodG,strG,rodMeshes=[],L=[];
+const fail=m=>{const l=document.getElementById('load');if(l)l.textContent=m};
+if(!window.THREE||!THREE.OrbitControls)fail('Could not load the 3D library. Check the internet connection and reload.');
+else if(window.BHDD_DATA){D=window.BHDD_DATA;init()}
+else fetch('data.json').then(r=>r.json()).then(d=>{D=d;init()}).catch(()=>fail('Could not load terrain data. Keep data.js in the same folder as this page.'));
+function init(){
+  const X=D.X,Y=D.Y,nx=X.length,ny=Y.length,dx=X[1]-X[0],dy=Y[1]-Y[0];
+  zAt=(x,y)=>{let fx=(x-X[0])/dx,fy=(y-Y[0])/dy;fx=Math.max(0,Math.min(nx-1.001,fx));fy=Math.max(0,Math.min(ny-1.001,fy));const i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,z=(a,b)=>D.Z[b*nx+a];return lerp(lerp(z(i,j),z(i+1,j),u),lerp(z(i,j+1),z(i+1,j+1),u),v)};
+  document.getElementById('load').remove();
+  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(2,devicePixelRatio));view.prepend(renderer.domElement);
+  scene=new THREE.Scene();camera=new THREE.PerspectiveCamera(32,1,5,20000);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x8a7a60,0.75));const sun=new THREE.DirectionalLight(0xffffff,0.55);sun.position.set(-400,900,700);scene.add(sun);
+  group=new THREE.Group();scene.add(group);
+  controls=new THREE.OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.screenSpacePanning=true;
+  const P=(x,y,z)=>new THREE.Vector3(x-1500,z-30,-y);
+  const X0=1040,X1=1960,Yn=60,Ys=-118,xs=[];for(let x=X0;x<=X1+0.1;x+=4)xs.push(x);
+  const cA=new THREE.Color('#e2cf96'),cB=new THREE.Color('#b8935a'),cW=new THREE.Color('#5aa9e6');
+  const ramp=z=>{const t=Math.max(0,Math.min(1,(z-66)/31));return new THREE.Color().setHSL(lerp(0.27,0.11,t),lerp(0.30,0.32,t),lerp(0.5,0.64,t))};
+  const lam=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
+  const ghostMats=[],gm=o=>{const m=new THREE.MeshLambertMaterial(Object.assign({side:THREE.DoubleSide,transparent:true},o));ghostMats.push(m);return m};
+  const ghostLam=gm({vertexColors:true});
+  function face(path,into){ // vertical strata face along path [[x,y],...]
+    const pos=[],col=[],idx=[];let k=0;
+    const push=(p,c)=>{pos.push(p.x,p.y,p.z);col.push(c.r,c.g,c.b)};
+    for(let i=0;i<path.length-1;i++){
+      const [x0,y0]=path[i],[x1,y1]=path[i+1],g0=zAt(x0,y0),g1=zAt(x1,y1),c0=Math.min(contact(x0),g0),c1=Math.min(contact(x1),g1);
+      for(const [b0,t0,b1,t1,c] of [[30,c0,30,c1,cB],[c0,g0,c1,g1,cA]]){
+        if(t0-b0<0.01&&t1-b1<0.01)continue;
+        push(P(x0,y0,b0),c);push(P(x1,y1,b1),c);push(P(x1,y1,t1),c);push(P(x0,y0,t0),c);idx.push(k,k+1,k+2,k,k+2,k+3);k+=4}
+      const w0=68.4-g0,w1=68.4-g1;
+      if(w0>0||w1>0){push(P(x0,y0,Math.min(g0,68.4)),cW);push(P(x1,y1,Math.min(g1,68.4)),cW);push(P(x1,y1,68.4),cW);push(P(x0,y0,68.4),cW);idx.push(k,k+1,k+2,k,k+2,k+3);k+=4}
+    }
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+    const m=new THREE.Mesh(g,lam);group.add(m);into.push(m);
+    const gl=[];path.forEach(([x,y])=>{const g=zAt(x,y),w=gwt(x);gl.push(P(x,y,w<g-0.05?w:NaN))});
+    const segs=[];for(let i=0;i<gl.length-1;i++)if(!isNaN(gl[i].y)&&!isNaN(gl[i+1].y))segs.push(gl[i],gl[i+1]);
+    const lg=new THREE.BufferGeometry().setFromPoints(segs),ln=new THREE.LineSegments(lg,new THREE.LineDashedMaterial({color:0x1f78b4,dashSize:4,gapSize:3}));ln.computeLineDistances();group.add(ln);gwL.push(ln);into.push(ln);
+  }
+  function half(side){ // side +1 north (behind cut), -1 south
+    const into=side<0?south:[],NY=16,edge=side>0?Yn:Ys,pos=[],col=[],idx=[],wpos=[],widx=[];
+    xs.forEach((x,i)=>{const yc=hz(x);for(let j=0;j<=NY;j++){const y=lerp(yc,edge,j/NY),z=zAt(x,y),c=ramp(z),p=P(x,y,z);pos.push(p.x,p.y,p.z);col.push(c.r,c.g,c.b);wpos.push(p.x,68.4-30,p.z)}});
+    const W=NY+1;for(let i=0;i<xs.length-1;i++)for(let j=0;j<NY;j++){const a=i*W+j,b=a+W;idx.push(a,b,b+1,a,b+1,a+1);
+      const lo=[a,b,b+1,a+1].some(q=>pos[q*3+1]+30<68.4);if(lo&&xs[i]>1470&&xs[i]<1660)widx.push(a,b,b+1,a,b+1,a+1)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setAttribute('color',new THREE.Float32BufferAttribute(col,3));g.setIndex(idx);g.computeVertexNormals();
+    const top=new THREE.Mesh(g,side<0?ghostLam:lam);group.add(top);
+    const wg=new THREE.BufferGeometry();wg.setAttribute('position',new THREE.Float32BufferAttribute(wpos,3));wg.setIndex(widx);
+    const wm=new THREE.Mesh(wg,new THREE.MeshLambertMaterial({color:0x6fb8ee,transparent:true,opacity:0.85,side:THREE.DoubleSide}));group.add(wm);into.push(wm);
+    face(xs.map(x=>[x,hz(x)]),side>0?[]:into);
+    face(xs.map(x=>[x,edge]),into);
+    const ends=a=>{const pts=[];for(let j=0;j<=NY;j++)pts.push([a,lerp(hz(a),edge,j/NY)]);return pts};face(ends(X0),into);face(ends(X1),into);
+  }
+  half(1);half(-1);
+
+  const featG=new THREE.Group();group.add(featG);const Fd=D.feat;
+  const clipX=pts=>{const o=[];for(let i=0;i<pts.length;i++){const [x,y]=pts[i];if(x>=X0&&x<=X1)o.push([x,y]);else if(i<pts.length-1||i>0){const q=pts[i+(i<pts.length-1?1:-1)];if(q[0]>=X0&&q[0]<=X1){const xe=x<X0?X0:X1,t=(xe-q[0])/(x-q[0]);o.push([xe,q[1]+(y-q[1])*t])}}}return o.sort((a,b)=>a[0]-b[0])};
+  const drape=(pts,step,dz)=>{const out=[];for(let i=0;i<pts.length-1;i++){const [x0,y0]=pts[i],[x1,y1]=pts[i+1],n=Math.max(1,Math.ceil(Math.hypot(x1-x0,y1-y0)/step));for(let k=0;k<n;k++){const t=k/n,x=lerp(x0,x1,t),y=lerp(y0,y1,t);out.push(P(x,y,zAt(x,y)+dz))}}const [x,y]=pts[pts.length-1];out.push(P(x,y,zAt(x,y)+dz));return out};
+  const tubeOn=(pts,r,color,dz)=>{pts=clipX(pts);if(pts.length<2)return;const q=drape(pts,4,dz);const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(q,false,'centripetal'),q.length*2,r,6,false),new THREE.MeshLambertMaterial({color}));featG.add(m)};
+  const dashOn=(pts,color,dz)=>{pts=clipX(pts);if(pts.length<2)return;const l=new THREE.Line(new THREE.BufferGeometry().setFromPoints(drape(pts,3,dz)),new THREE.LineDashedMaterial({color,dashSize:5,gapSize:3}));l.computeLineDistances();featG.add(l)};
+  const quad=(c,mat,dz,nu=24,nv=8)=>{const [a,b,cc,d]=c,pos=[],idx=[];for(let i=0;i<=nu;i++)for(let j=0;j<=nv;j++){const u=i/nu,v=j/nv,x=lerp(lerp(a[0],b[0],u),lerp(d[0],cc[0],u),v),y=lerp(lerp(a[1],b[1],u),lerp(d[1],cc[1],u),v),p=P(x,y,zAt(x,y)+dz);pos.push(p.x,p.y,p.z)}
+    for(let i=0;i<nu;i++)for(let j=0;j<nv;j++){const k=i*(nv+1)+j;idx.push(k,k+nv+1,k+nv+2,k,k+nv+2,k+1)}
+    const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(pos,3));g.setIndex(idx);g.computeVertexNormals();const m=new THREE.Mesh(g,mat);featG.add(m);return m};
+  // road: strips between edges of pavement
+  const roadMat=gm({color:0x55585e});roadMat.userData={o:0.55,full:1};
+  const pl=(pts,x)=>interp(x,pts.map(p=>p[0]),pts.map(p=>p[1]));
+  for(let x=X0;x<X1;x+=40){const x1=Math.min(X1,x+40);quad([[x,pl(Fd.nep,x)],[x1,pl(Fd.nep,x1)],[x1,pl(Fd.sep,x1)],[x,pl(Fd.sep,x)]],roadMat,0.12,10,6)}
+  const g=Fd.side;quad([g[0],g[1],g[3],g[4]],roadMat,0.12,8,8);
+  dashOn(xs.map(x=>[x,(pl(Fd.nep,x)+pl(Fd.sep,x))/2]),0xf2c230,0.3);
+  // setup areas, wetland impact
+  const setMat=gm({color:0x1240e0});setMat.userData={o:0.35,full:0.45};
+  quad(Fd.setupIn,setMat,0.3,12,6);quad(Fd.setupOut,setMat,0.3,12,8);
+  const wiMat=gm({color:0x2e8b57});wiMat.userData={o:0.5,full:0.6};quad(Fd.wetImp,wiMat,0.3,4,4);
+  // line features
+  tubeOn(Fd.tree,0.3,0x2f6b2f,0.3);dashOn(Fd.rw,0x7a7f8a,0.3);dashOn(Fd.buf1,0x3a9a3a,0.3);dashOn(Fd.buf2,0x3a9a3a,0.3);dashOn(Fd.wet,0x2e8b57,0.25);
+  // trees along tree line (forested side)
+  const tg=new THREE.ConeGeometry(2.6,9,7),tm=new THREE.MeshLambertMaterial({color:0x3d7a3a});
+  clipX(Fd.tree).forEach((p,i,a)=>{if(i===a.length-1)return;const [x0,y0]=p,[x1,y1]=a[i+1];for(let x=x0;x<x1;x+=14){const y=lerp(y0,y1,(x-x0)/(x1-x0))+5;const c=new THREE.Mesh(tg,tm);c.position.copy(P(x,y,zAt(x,y)+4.5));featG.add(c)}});
+  // fence / guardrail posts
+  const fp=new THREE.CylinderGeometry(0.3,0.3,4,6),fm=new THREE.MeshLambertMaterial({color:0x777777});
+  Fd.poles.forEach(([x,y])=>{const c=new THREE.Mesh(fp,fm);c.position.copy(P(x,y,zAt(x,y)+2));featG.add(c)});dashOn(Fd.poles,0x777777,2.5);
+  // triple storm culverts with headwalls
+  const cm=new THREE.MeshLambertMaterial({color:0xa9a9a2});
+  Fd.culv.forEach(c=>{const a=P(c.n[0],c.n[1],c.inv_n+1.5),b=P(c.s[0],c.s[1],c.inv_s+1.5);const m=new THREE.Mesh(new THREE.TubeGeometry(new THREE.LineCurve3(a,b),8,1.5,12,false),cm);featG.add(m)});
+  const c0=Fd.culv[0],c2=Fd.culv[2],ang=Math.atan2(-(c0.s[1]-c0.n[1]),c0.s[0]-c0.n[0]);
+  for(const e of ['n','s']){const mx=(c0[e][0]+c2[e][0])/2,my=(c0[e][1]+c2[e][1])/2,inv=(c0['inv_'+e]+c2['inv_'+e])/2;const h=new THREE.Mesh(new THREE.BoxGeometry(1.2,6,16),cm);h.position.copy(P(mx,my,inv+3));h.rotation.y=ang;featG.add(h)}
+
+  // contours draped
+  D.cont.forEach(([lev,f])=>{const n=[],s=[];for(let i=0;i<f.length-2;i+=2){const x0=f[i],y0=f[i+1],x1=f[i+2],y1=f[i+3];if(x0<X0||x0>X1||x1<X0||x1>X1)continue;const pa=P(x0,y0,zAt(x0,y0)+0.15),pb=P(x1,y1,zAt(x1,y1)+0.15);((y0+y1)/2>=hz((x0+x1)/2)?n:s).push(pa,pb)}
+    const mat=new THREE.LineBasicMaterial({color:lev%5?0x3b3a33:0x1c1b16,transparent:true,opacity:lev%5?0.35:0.8});
+    for(const [arr,dst] of [[n,conN],[s,conS]])if(arr.length){const l=new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(arr),mat);group.add(l);dst.push(l)}});
+  // pipes
+  const tube=(pts,r,color)=>{const c=new THREE.CatmullRomCurve3(pts.map(([x,y,z])=>P(x,y,z)));const m=new THREE.Mesh(new THREE.TubeGeometry(c,Math.max(20,pts.length*2),r,10,false),new THREE.MeshLambertMaterial({color}));group.add(m);return m};
+  tube(D.plan,1.0,0x8b8f99);
+  strG=tube(D.straight,0.9,0xf08c2b);strG.visible=false;
+  rodG=new THREE.Group();group.add(rodG);
+  const rp=[[1081,0,87.31],...D.rods.map(r=>[r.x,r.y,r.z])];
+  const rt=new THREE.Mesh(new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rp.map(([x,y,z])=>P(x,y,z))),80,0.8,8,false),new THREE.MeshLambertMaterial({color:0xc51b8a}));rodG.add(rt);
+  const hitG=new THREE.SphereGeometry(5,8,6),hitM=new THREE.MeshBasicMaterial({visible:false});
+  D.rods.forEach(r=>{const s=new THREE.Mesh(new THREE.SphereGeometry(1.9,14,10),new THREE.MeshLambertMaterial({color:0xc51b8a,emissive:0x000000}));s.position.copy(P(r.x,r.y,r.z));s.userData=r;rodG.add(s);const hit=new THREE.Mesh(hitG,hitM);hit.position.copy(s.position);hit.userData={r,s};rodG.add(hit);rodMeshes.push(hit)});
+  // borings
+  D.bor.forEach(b=>{for(const [lo,hi,c] of [[b.b,b.c,0x9c7843],[b.c,b.g,0xd8c07c]]){const h=hi-lo,m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,h,16),new THREE.MeshLambertMaterial({color:c}));m.position.copy(P(b.x,b.y,lo+h/2));group.add(m)}});
+  // labels
+  let LG='scale';const lab=(txt,cls,fn)=>{const e=document.createElement('div');e.className='lb '+(cls||'');e.textContent=txt;labels.append(e);L.push({e,fn,g:LG})};
+  for(let el=40;el<=90;el+=10)lab('El '+el,'tick minor',()=>P(X0-3,hz(X0),el));
+  for(let x=1100;x<=1900;x+=100)lab(staTxt(x),'sta minor',()=>P(x,hz(x),30));
+  LG='bore';lab('Plan entry 10+59, El 87.2','minor',()=>P(1059,0,zAt(1059,0)+6));
+  lab('Rig 10+81','red',()=>P(1081,0,zAt(1081,0)+15));
+  lab('Plan exit 19+36, El 96.7','',()=>P(1936,hz(1936),zAt(1936,hz(1936))+6));
+  LG='soil';D.bor.forEach(b=>lab(`${b.n} · GW ${b.w}`,'',()=>P(b.x,b.y,b.g+5)));
+  lab('Creek · bed 63.76 at drill line','',()=>P(1560,-20,72));
+  LG='bore';const last=D.rods[D.rods.length-1];lab(`Rod ${last.n} · El ${last.z.toFixed(1)}`,'red',()=>P(last.x,0,last.z-6));
+  lab('Plan low CL 41.86','minor',()=>P(1700,hz(1700),46.5));
+  LG='feat';const flab=(txt,cls,fn)=>{lab(txt,cls,fn);L[L.length-1].feat=true};
+  flab('Road','',()=>P(1470,-70,interp(1470,D.feat.road.map(r=>r[0]),D.feat.road.map(r=>r[1]))+3));
+  flab('Side road','minor',()=>P(1058,-100,zAt(1058,-100)+3));
+  flab('Triple storm culverts · inv 67.7–68.1','',()=>P(1586,-70,72));
+
+  // UI
+  const setVE=v=>{ve=v;group.scale.y=v;document.querySelectorAll('#ve button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.v===v))};
+  document.querySelectorAll('#ve button').forEach(b=>b.onclick=()=>setVE(+b.dataset.v));
+  const views={cut:[[-40,190,1150],[0,40,0]],iso:[[420,560,1020],[0,20,20]],top:[[0,950,31],[0,0,30]]};
+  let curCam='cut';const setCam=k=>{curCam=k;const [p,t]=views[k],f=Math.min(2.1,Math.max(1,1.5/camera.aspect));camera.position.set(t[0]+(p[0]-t[0])*f,t[1]+(p[1]-t[1])*f,t[2]+(p[2]-t[2])*f);controls.target.set(...t);controls.update();document.querySelectorAll('#cam button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.c===k))};
+  document.querySelectorAll('#cam button').forEach(b=>b.onclick=()=>setCam(b.dataset.c));
+  const sync=()=>{const cut=tCut.checked,con=tCon.checked;south.forEach(m=>m.visible=!cut);conS.forEach(l=>l.visible=con);ghostMats.forEach(m=>{m.opacity=cut?(m.userData.o||0.3):(m.userData.full||1);m.depthWrite=!cut;m.needsUpdate=true});featG.visible=tFeat.checked;const on={};document.querySelectorAll('#lg input').forEach(i=>on[i.dataset.g]=i.checked);L.forEach(o=>{o.off=!on[o.g]||(o.feat&&!tFeat.checked)});conN.forEach(l=>l.visible=con);
+    gwL.forEach(l=>l.visible=tGw.checked&&!(cut&&south.includes(l)));rodG.visible=tRod.checked;strG.visible=tStr.checked};
+  ['tCut','tCon','tGw','tRod','tStr','tFeat'].forEach(id=>document.getElementById(id).onchange=sync);document.querySelectorAll('#lg input').forEach(i=>i.onchange=sync);
+  const tb=document.getElementById('rodTb');
+  const show=r=>{document.getElementById('rodT').textContent=`Rod ${r.n}`;const rows=[['Logged',r.t],['Locator bore length',r.bl+' ft'],['From entry',(r.bl+15.6).toFixed(1)+' ft'],['Station (approx.)',staTxt(r.x)],['Pitch',r.p+'%'],['Locator depth',r.d==null?'no reading':r.d+' ft'],['Est. head CL',`El ${r.z.toFixed(1)}`],['Original plan CL',`El ${r.pl.toFixed(1)}`],['Difference',`${(r.z-r.pl>=0?'+':'−')}${Math.abs(r.z-r.pl).toFixed(1)} ft`]];
+    tb.innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${String(b).replace(/[&<>]/g,'')}</td></tr>`).join('')};
+  show(last);document.getElementById('k2').textContent=`El ${last.z.toFixed(1)}`;document.getElementById('k3').textContent=`${last.z-last.pl>=0?'+':'−'}${Math.abs(last.z-last.pl).toFixed(1)} ft`;
+  const ray=new THREE.Raycaster(),mv=new THREE.Vector2();let down=null;
+  const tip=document.getElementById('tip'),pop=document.getElementById('pop'),cv=renderer.domElement;
+  const pick=e=>{if(!rodG.visible)return null;const r=cv.getBoundingClientRect();mv.set((e.clientX-r.left)/r.width*2-1,-(e.clientY-r.top)/r.height*2+1);ray.setFromCamera(mv,camera);const h=ray.intersectObjects(rodMeshes);return h.length?h[0].object.userData:null};
+  let hov=null;const hl=u=>{if(hov===u)return;if(hov){hov.s.scale.setScalar(1);hov.s.material.emissive.setHex(0)}hov=u;if(u){u.s.scale.setScalar(1.7);u.s.material.emissive.setHex(0x3a0030)}cv.style.cursor=u?'pointer':''};
+  const plPitch=x=>x<=1221.40?-17.63:x<=1412.42?-(1412.42-x)/11:x<=1552.52?0:x<=1767.49?(x-1552.52)/11:19.93;
+  const sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
+  const rodRows=r=>{const g=zAt(r.x,0),cov=g-r.z,lay=r.z<contact(r.x)?'B – dense SP-SM':'A2 – loose SM / SP-SM',gw=gwt(r.x)-r.z,pp=plPitch(r.x),dz=r.z-r.pl;
+    return [['Position',[['Locator bore length',r.bl+' ft'],['Distance from entry',(r.bl+15.6).toFixed(1)+' ft'],['Horizontal from entry',(r.x-1081).toFixed(1)+' ft'],['Station (approx.)',staTxt(r.x)],['Offset from dropline (smoothed GPS)',`${Math.abs(r.y).toFixed(2)} ft ${r.y>=0?'left':'right'}`],['Raw locator GPS offset',`${Math.abs(r.raw).toFixed(1)} ft ${r.raw>=0?'left':'right'}`],['Joint length',(r.n===1?15.6:20)+' ft']]],
+      ['Pitch',[['At rod end',r.p+'%'],['Average over rod',r.ap+'%'],['Original plan',pp.toFixed(1)+'%'],['Versus plan',sgn(r.p-pp)+'%']]],
+      ['Elevation',[['Est. head centerline',`El ${r.z.toFixed(1)}`],['Original plan centerline',`El ${r.pl.toFixed(1)}`],['Above (+) / below (−) plan',sgn(dz)+' ft',Math.abs(dz)<=1.5?'good':'warn'],['Ground at station',`El ${g.toFixed(1)}`],['Cover to ground',cov.toFixed(1)+' ft'],['Locator depth reading',r.d==null?'no reading':r.d+' ft']]],
+      ['Ground conditions',[['Soil layer',lay],['Below groundwater',gw>0?gw.toFixed(1)+' ft':'above groundwater']]]]};
+  const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const openPop=(r,cx,cy)=>{pop.innerHTML=`<button class="x" aria-label="Close">×</button><h3>Rod ${r.n}</h3><div class="sub">Joint ${r.n} of ${D.rods.length} · logged ${esc(r.t)}</div>`+rodRows(r).map(([h,rows])=>`<h4>${h}</h4><table><tbody>${rows.map(([a,b,c])=>`<tr><td>${a}</td><td${c?` class="${c}"`:''}>${esc(b)}</td></tr>`).join('')}</tbody></table>`).join('');
+    pop.hidden=false;pop.querySelector('.x').onclick=()=>pop.hidden=true;
+    const vr=view.getBoundingClientRect(),pw=pop.offsetWidth,ph=pop.offsetHeight;let x=cx-vr.left+18,y=cy-vr.top-ph/2;if(x+pw>vr.width-8)x=cx-vr.left-pw-18;pop.style.left=Math.max(8,x)+'px';pop.style.top=Math.min(Math.max(8,y),vr.height-ph-8)+'px';show(r)};
+  cv.addEventListener('pointermove',e=>{if(e.buttons){tip.hidden=true;return}const u=pick(e);hl(u);if(u){const vr=view.getBoundingClientRect();tip.innerHTML=`Rod ${u.r.n} <span>· ${staTxt(u.r.x)} · El ${u.r.z.toFixed(1)}</span>`;tip.style.left=(e.clientX-vr.left)+'px';tip.style.top=(e.clientY-vr.top)+'px';tip.hidden=false}else tip.hidden=true});
+  cv.addEventListener('pointerleave',()=>{tip.hidden=true;hl(null)});
+  cv.addEventListener('pointerdown',e=>down=[e.clientX,e.clientY]);
+  cv.addEventListener('pointerup',e=>{if(!down||Math.hypot(e.clientX-down[0],e.clientY-down[1])>6)return;const u=pick(e);if(u){tip.hidden=true;openPop(u.r,e.clientX,e.clientY)}});
+  addEventListener('keydown',e=>{if(e.key==='Escape')pop.hidden=true});
+  const size=()=>{const w=view.clientWidth,h=view.clientHeight;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();scene.background=new THREE.Color(getComputedStyle(view).backgroundColor)};
+  new ResizeObserver(size).observe(view);matchMedia('(prefers-color-scheme: dark)').addEventListener('change',size);
+  size();setVE(3);setCam(window.innerWidth<600?'iso':'cut');sync();
+  const v=new THREE.Vector3();
+  (function loop(){requestAnimationFrame(loop);controls.update();renderer.render(scene,camera);group.updateMatrixWorld();
+    const w=view.clientWidth,h=view.clientHeight;
+    L.forEach(o=>{v.copy(o.fn()).applyMatrix4(group.matrixWorld).project(camera);const vis=!o.off&&!(o.e.classList.contains('minor')&&w<600)&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;o.e.hidden=!vis;if(vis){o.e.style.left=((v.x+1)/2*w)+'px';o.e.style.top=((1-v.y)/2*h)+'px'}})})();
+}
+}
+</script>
