@@ -31,15 +31,15 @@ h1{font:600 clamp(24px,3.2vw,36px)/1.08 'Space Grotesk',sans-serif;letter-spacin
 #labels{position:absolute;inset:0;pointer-events:none}
 .tip{position:absolute;pointer-events:none;transform:translate(12px,-130%);background:#11131a;color:#fff;font:600 13px/1.2 Inter,sans-serif;padding:5px 8px;border-radius:4px;white-space:nowrap;z-index:3}
 .tip span{font-weight:400;opacity:.8}
-.pop{position:absolute;z-index:4;width:max-content;min-width:300px;max-width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 14px 10px;font-size:13.5px}
+.pop{position:absolute;z-index:4;width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 14px 10px;font-size:13.5px}
 .pop h3{font:600 17px/1.2 'Space Grotesk',sans-serif;margin:0 28px 2px 0}
 .pop .sub{color:var(--mute);font-size:12.5px;margin-bottom:6px}
 .pop h4{font:600 12.5px Inter,sans-serif;color:var(--mute);margin:10px 0 2px}
-.pop table{font-size:13.5px}.pop td{padding:3px 0;white-space:nowrap}.pop td:last-child{padding-left:18px}
+.pop table{font-size:13.5px}.pop td{padding:3px 0}
 .pop .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:4px}
 .pop .x:hover{background:var(--zone)}
 .pop .good{color:#1a7f37}.pop .warn{color:#b35900}
-@media(max-width:560px){.pop{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;min-width:0;max-height:70%}.pop td{white-space:normal}}
+@media(max-width:560px){.pop{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:70%}}
 .lb{position:absolute;transform:translate(-50%,-100%);font:500 12.5px/1.2 Inter,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-radius:3px;white-space:nowrap}
 .lb.tick{background:none;padding:0;color:var(--mute);font-size:11.5px;transform:translate(-100%,-50%)}
 .lb.sta{background:none;color:var(--mute);font-size:11.5px;transform:translate(-50%,4px)}
@@ -124,8 +124,13 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
   <div>
     <h2>Legend</h2>
     <div class="leg">
-      <div><i style="background:var(--a2)"></i>Layer A2 – loose silty sand (SM / SP-SM), N 0–17</div>
-      <div><i style="background:var(--b)"></i>Layer B – dense SP-SM, N 20–50+</div>
+      <div><i style="background:#f5ecd3;background-image:repeating-linear-gradient(45deg,#c0392b55 0 2px,transparent 2px 6px)"></i>A2a – very loose surface sand, roots (N 1–3)</div>
+      <div><i style="background:#ebdcae"></i>A2b – loose silty sand (N 5–7)</div>
+      <div><i style="background:#d6bd78"></i>A2c – medium dense crust (N 11–17)</div>
+      <div><i style="background:#f8f1df;background-image:repeating-linear-gradient(45deg,#c0392b55 0 2px,transparent 2px 6px)"></i>A2d – very loose to loose sand, sank under hammer weight (N 0–8)</div>
+      <div><i style="background:#c9a465"></i>B1 – medium dense top of Chesapeake (N ≈ 20)</div>
+      <div><i style="background:#b38c52"></i>B2 – dense sand with silt (N 42–45)</div>
+      <div><i style="background:#93703c"></i>B3 – very dense sand with silt (N 50+)</div>
       <div><i style="background:var(--water)"></i>Creek, water surface El 68.4</div>
       <div><i class="ln" style="background:var(--gw)"></i>Groundwater (73.2 at Boring 1, 77.0 at Boring 2)</div>
       <div><i style="background:#8b8f99"></i>Original plan 20" pipe (drawn 1.2× for visibility)</div>
@@ -152,7 +157,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <li>Creek channel carved along the culvert line. Bed is set at El 67.7 from the culvert inverts, dropping to El 63.76 only where the profile's 21 ft cover note puts it at the drill line.</li>
       <li>Road, tree line, R/W, buffer, culverts and setup areas traced from the plans to about ±2 ft. Road surface elevations come from the 80/85/90 contour labels where they cross the road. Shoulders hold road grade for 7 ft past each edge of pavement, then slope down to the culvert headwall tops (about El 74) at the creek and at 2:1 to natural ground elsewhere.</li>
       <li>Ground south of the road has no contour data here and is filled in roughly.</li>
-      <li>Borings placed at their plan symbols: Boring 1 at STA 13+64, 19 ft left; Boring 2 at STA 17+00, 14 ft left. Layer contact and groundwater run straight between them and level beyond.</li>
+      <li>Borings placed at their plan symbols: Boring 1 at STA 13+64, 19 ft left; Boring 2 at STA 17+00, 14 ft left. Layer contact and groundwater run straight between them and level beyond. Each layer is split into sub-layers by the SPT blow counts (N) in the logs: A2 sub-layers follow depth below the original ground, so grading removes the top ones; B sub-layers follow elevation. Below El 41 (B-05) and El 51 (B-04) no boring was drilled, so the very dense layer there is extrapolated.</li>
       <li>Head elevations are a smoothed least-squares fit of the pitch readings and the RTK ground-minus-depth shots, each weighted by its accuracy (GPS vertical accuracy plus about 3% of depth). Shots more than 3 standard deviations off the fit are rejected as false fixes, and those rods' GPS positions are dropped too. Horizontal offsets are fitted the same way: every GPS point weighted by its horizontal accuracy plus 0.5 ft for locator placement, with heading changes limited to about 1.2° per rod. Stations are calibrated to a third-party RTK point on the plan line, which puts the actual entry at about STA 10+70.</li>
       <li>Offsets are measured from the straight plan tangent. From the PC at STA 17+72 the plan bends left on a 1,061 ft radius to the exit. From about STA 18+50 the ground is a graded construction pad (about El 93 from RTK shots; extent approximate).</li>
     </ul>
@@ -162,7 +167,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
-<script src="data.js?v=202612041637"></script>
+<script src="data.js?v=202612091851"></script>
 <script>
 {
 const view=document.getElementById('view'),labels=document.getElementById('labels');
@@ -173,7 +178,7 @@ const RH=1061.28,hz=x=>{const h=x-1772.36;return h<=0?0:RH-Math.sqrt(Math.max(0,
 const contact=x=>interp(x,[1364,1700.2],[64,69]);
 const gwt=x=>interp(x,[1364,1700.2],[73.2,77.0]);
 const staTxt=x=>`${Math.floor(x/100)}+${(x%100).toFixed(0).padStart(2,'0')}`;
-let ghostTop=null,north=[],cutF=[],D,zAt,ve=3,group,renderer,scene,camera,controls,south=[],conN=[],conS=[],gwL=[],rodG,strG,rodMeshes=[],L=[];
+let stratName=null,ghostTop=null,north=[],cutF=[],D,zAt,ve=3,group,renderer,scene,camera,controls,south=[],conN=[],conS=[],gwL=[],rodG,strG,rodMeshes=[],L=[];
 const fail=m=>{const l=document.getElementById('load');if(l)l.textContent=m};
 if(!window.THREE||!THREE.OrbitControls)fail('Could not load the 3D library. Check the internet connection and reload.');
 else if(window.BHDD_DATA){D=window.BHDD_DATA;init()}
@@ -190,6 +195,11 @@ function init(){
   const P=(x,y,z)=>new THREE.Vector3(x-1500,z-30,-y);
   const X0=1040,X1=1960,Yn=60,Ys=-118,xs=[];for(let x=X0;x<=X1+0.1;x+=4)xs.push(x);
   const cA=new THREE.Color('#e2cf96'),cB=new THREE.Color('#b8935a'),cW=new THREE.Color('#5aa9e6');
+  const SC=D.strata?D.strata.cols.map(c=>new THREE.Color(c)):null,CUT=new Float32Array(nx*ny);(D.cut||[]).forEach(([i,v])=>CUT[i]=v);
+  const cAt=(x,y)=>{let fx=(x-X[0])/dx,fy=(y-Y[0])/dy;fx=Math.max(0,Math.min(nx-1.001,fx));fy=Math.max(0,Math.min(ny-1.001,fy));const i=Math.floor(fx),j=Math.floor(fy),u=fx-i,v=fy-j,z=(a,b)=>CUT[b*nx+a];return lerp(lerp(z(i,j),z(i+1,j),u),lerp(z(i,j+1),z(i+1,j+1),u),v)};
+  const SI=(x,a)=>interp(x,[D.strata.B5,D.strata.B4],a);
+  const sTops=(x,y,gg)=>{const S=D.strata,g=gg==null?zAt(x,y):gg,o=g+(gg==null?cAt(x,y):0),c=SI(x,S.contact),a=[o,o-2,o-4,o-SI(x,S.crust)].map(v=>Math.max(v,c)),b1=c-SI(x,S.b1),b3=Math.min(SI(x,S.b3),b1);return [...a,c,b1,b3,30].map(v=>Math.min(v,g))};
+  stratName=(x,z)=>{const T=sTops(x,0);T[0]=Infinity;for(let L=0;L<7;L++)if(z<=T[L]&&z>T[L+1])return D.strata.names[L];return D.strata.names[6]};
   const ramp=z=>{const t=Math.max(0,Math.min(1,(z-66)/31));return new THREE.Color().setHSL(lerp(0.27,0.11,t),lerp(0.30,0.32,t),lerp(0.5,0.64,t))};
   const lam=new THREE.MeshLambertMaterial({vertexColors:true,side:THREE.DoubleSide});
   const ghostMats=[],gm=o=>{const m=new THREE.MeshLambertMaterial(Object.assign({side:THREE.DoubleSide,transparent:true},o));ghostMats.push(m);return m};
@@ -199,7 +209,8 @@ function init(){
     const push=(p,c)=>{pos.push(p.x,p.y,p.z);col.push(c.r,c.g,c.b)};
     for(let i=0;i<path.length-1;i++){
       const [x0,y0]=path[i],[x1,y1]=path[i+1],g0=zAt(x0,y0),g1=zAt(x1,y1),c0=Math.min(contact(x0),g0),c1=Math.min(contact(x1),g1);
-      for(const [b0,t0,b1,t1,c] of [[30,c0,30,c1,cB],[c0,g0,c1,g1,cA]]){
+      const T0=SC?sTops(x0,y0):null,T1=SC?sTops(x1,y1):null;
+      for(const [b0,t0,b1,t1,c] of (SC?SC.map((c,L)=>[T0[L+1],T0[L],T1[L+1],T1[L],c]):[[30,c0,30,c1,cB],[c0,g0,c1,g1,cA]])){
         if(t0-b0<0.01&&t1-b1<0.01)continue;
         push(P(x0,y0,b0),c);push(P(x1,y1,b1),c);push(P(x1,y1,t1),c);push(P(x0,y0,t0),c);idx.push(k,k+1,k+2,k,k+2,k+3);k+=4}
       const w0=68.4-g0,w1=68.4-g1;
@@ -280,7 +291,7 @@ function init(){
     document.querySelectorAll('#ox button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k))};
   placeRods(1);document.querySelectorAll('#ox button').forEach(b=>b.onclick=()=>placeRods(+b.dataset.k));
   // borings
-  D.bor.forEach(b=>{for(const [lo,hi,c] of [[b.b,b.c,0x9c7843],[b.c,b.g,0xd8c07c]]){const h=hi-lo,m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,h,16),new THREE.MeshLambertMaterial({color:c}));m.position.copy(P(b.x,b.y,lo+h/2));group.add(m)}});
+  D.bor.forEach(b=>{const BT=SC?sTops(b.x,b.y,b.g):null;for(const [lo,hi,c] of (SC?SC.map((cc,L)=>[Math.max(b.b,BT[L+1]),BT[L],cc.getHex()]).filter(([lo,hi])=>hi-lo>0.01):[[b.b,b.c,0x9c7843],[b.c,b.g,0xd8c07c]])){const h=hi-lo,m=new THREE.Mesh(new THREE.CylinderGeometry(1.6,1.6,h,16),new THREE.MeshLambertMaterial({color:c}));m.position.copy(P(b.x,b.y,lo+h/2));group.add(m)}});
   // labels
   let LG='elev';const lab=(txt,cls,fn)=>{const e=document.createElement('div');e.className='lb '+(cls||'');e.textContent=txt;labels.append(e);L.push({e,fn,g:LG})};
   for(let el=40;el<=90;el+=10)lab('El '+el,'tick minor',()=>P(X0-3,hz(X0),el));
@@ -318,7 +329,7 @@ function init(){
   let hov=null;const hl=u=>{if(hov===u)return;if(hov){hov.s.scale.setScalar(1);hov.s.material.emissive.setHex(0)}hov=u;if(u){u.s.scale.setScalar(1.7);u.s.material.emissive.setHex(0x3a0030)}cv.style.cursor=u?'pointer':''};
   const plPitch=x=>x<=1221.40?-17.63:x<=1412.42?-(1412.42-x)/11:x<=1552.52?0:x<=1767.49?(x-1552.52)/11:19.93;
   const sgn=v=>(v>=0?'+':'−')+Math.abs(v).toFixed(1);
-  const rodRows=r=>{const g=zAt(r.x,0),cov=g-r.z,lay=r.z<contact(r.x)?'B – dense SP-SM':'A2 – loose SM / SP-SM',gw=gwt(r.x)-r.z,pp=plPitch(r.x),dz=r.z-r.pl;
+  const rodRows=r=>{const g=zAt(r.x,0),cov=g-r.z,lay=D.strata?stratName(r.x,r.z):r.z<contact(r.x)?'B – dense SP-SM':'A2 – loose SM / SP-SM',gw=gwt(r.x)-r.z,pp=plPitch(r.x),dz=r.z-r.pl;
     return [['Position',[['Locator bore length',r.bl+' ft'],['Distance from entry',(r.bl+15.6).toFixed(1)+' ft'],['Horizontal from entry',(r.x-1070).toFixed(1)+' ft'],['Station (approx.)',staTxt(r.x)],['Offset from plan tangent (GPS)',`${Math.abs(r.y).toFixed(2)} ft ${r.y>=0?'left':'right'}`],['Versus plan curve',`${Math.abs(r.y-hz(r.x)).toFixed(2)} ft ${r.y-hz(r.x)>=0?'left':'right'}`],['Raw locator GPS offset',`${Math.abs(r.raw).toFixed(1)} ft ${r.raw>=0?'left':'right'}`],['Joint length',(r.n===1?15.6:20)+' ft']]],
       ['Pitch',[['At rod end',r.p+'%'],['Average over rod',r.ap+'%'],['Original plan',pp.toFixed(1)+'%'],['Versus plan',sgn(r.p-pp)+'%']]],
       ['Elevation',[['Est. head centerline',`El ${r.z.toFixed(1)}`],['Original plan centerline',`El ${r.pl.toFixed(1)}`],['Above (+) / below (−) plan',sgn(dz)+' ft',Math.abs(dz)<=1.5?'good':'warn'],['Ground at station',`El ${g.toFixed(1)}`],['Cover to ground',cov.toFixed(1)+' ft'],['Locator depth reading',r.d==null?'no reading':r.d+' ft'],['Head El source',r.rtk?'smoothed fit (RTK shot used)':r.zrej?'smoothed fit (RTK shot rejected)':'smoothed fit of pitch'],['RTK ground − depth',r.meas==null?'—':`El ${r.meas.toFixed(2)}${r.zrej?' (false fix, rejected)':''}`],['GPS ground El',r.gel==null?'—':`El ${r.gel.toFixed(2)} (±${r.vacc} ft${r.vacc>0.9?', not used':r.zrej?', rejected':''})`]]],
