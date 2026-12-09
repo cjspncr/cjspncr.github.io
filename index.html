@@ -31,15 +31,15 @@ h1{font:600 clamp(24px,3.2vw,36px)/1.08 'Space Grotesk',sans-serif;letter-spacin
 #labels{position:absolute;inset:0;pointer-events:none}
 .tip{position:absolute;pointer-events:none;transform:translate(12px,-130%);background:#11131a;color:#fff;font:600 13px/1.2 Inter,sans-serif;padding:5px 8px;border-radius:4px;white-space:nowrap;z-index:3}
 .tip span{font-weight:400;opacity:.8}
-.pop{position:absolute;z-index:4;width:300px;max-height:calc(100% - 24px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 14px 10px;font-size:13.5px}
+.pop{position:absolute;z-index:4;width:max-content;min-width:300px;max-width:min(560px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--red);border-radius:6px;box-shadow:0 6px 20px rgba(0,0,0,.18);padding:12px 14px 10px;font-size:13.5px}
 .pop h3{font:600 17px/1.2 'Space Grotesk',sans-serif;margin:0 28px 2px 0}
 .pop .sub{color:var(--mute);font-size:12.5px;margin-bottom:6px}
 .pop h4{font:600 12.5px Inter,sans-serif;color:var(--mute);margin:10px 0 2px}
-.pop table{font-size:13.5px}.pop td{padding:3px 0}
+.pop table{font-size:13.5px}.pop td{padding:3px 0;white-space:nowrap}.pop td:last-child{padding-left:18px}
 .pop .x{position:absolute;top:6px;right:6px;width:32px;height:32px;border:0;background:none;color:var(--ink);font-size:20px;cursor:pointer;border-radius:4px}
 .pop .x:hover{background:var(--zone)}
 .pop .good{color:#1a7f37}.pop .warn{color:#b35900}
-@media(max-width:560px){.pop{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;max-height:70%}}
+@media(max-width:560px){.pop{left:8px!important;right:8px;top:auto!important;bottom:8px;width:auto;min-width:0;max-height:70%}.pop td{white-space:normal}}
 .lb{position:absolute;transform:translate(-50%,-100%);font:500 12.5px/1.2 Inter,sans-serif;color:var(--ink);background:color-mix(in srgb,var(--bg) 82%,transparent);padding:2px 6px;border-radius:3px;white-space:nowrap}
 .lb.tick{background:none;padding:0;color:var(--mute);font-size:11.5px;transform:translate(-100%,-50%)}
 .lb.sta{background:none;color:var(--mute);font-size:11.5px;transform:translate(-50%,4px)}
@@ -157,7 +157,7 @@ td:last-child{text-align:right;font-variant-numeric:tabular-nums;white-space:now
       <li>Creek channel carved along the culvert line. Bed is set at El 67.7 from the culvert inverts, dropping to El 63.76 only where the profile's 21 ft cover note puts it at the drill line.</li>
       <li>Road, tree line, R/W, buffer, culverts and setup areas traced from the plans to about ±2 ft. Road surface elevations come from the 80/85/90 contour labels where they cross the road. Shoulders hold road grade for 7 ft past each edge of pavement, then slope down to the culvert headwall tops (about El 74) at the creek and at 2:1 to natural ground elsewhere.</li>
       <li>Ground south of the road has no contour data here and is filled in roughly.</li>
-      <li>Borings placed at their plan symbols: Boring 1 at STA 13+64, 19 ft left; Boring 2 at STA 17+00, 14 ft left. Layer contact and groundwater run straight between them and level beyond. Each layer is split into sub-layers by the SPT blow counts (N) in the logs: A2 sub-layers follow depth below the original ground, so grading removes the top ones; B sub-layers follow elevation. Below El 41 (B-05) and El 51 (B-04) no boring was drilled, so the very dense layer there is extrapolated.</li>
+      <li>Borings placed at their plan symbols: Boring 1 at STA 13+64, 19 ft left; Boring 2 at STA 17+00, 14 ft left. Layer contact and groundwater run straight between them and level beyond. Each layer is split into sub-layers by the SPT blow counts (N) in the logs: A2 sub-layers follow depth below the original ground, so grading removes the top ones; B sub-layers follow elevation. Below El 41 (boring 1) and El 51 (boring 2) no boring was drilled, so the very dense layer there is extrapolated.</li>
       <li>Head elevations are a smoothed least-squares fit of the pitch readings and the RTK ground-minus-depth shots, each weighted by its accuracy (GPS vertical accuracy plus about 3% of depth). Shots more than 3 standard deviations off the fit are rejected as false fixes, and those rods' GPS positions are dropped too. Horizontal offsets are fitted the same way: every GPS point weighted by its horizontal accuracy plus 0.5 ft for locator placement, with heading changes limited to about 1.2° per rod. Stations are calibrated to a third-party RTK point on the plan line, which puts the actual entry at about STA 10+70.</li>
       <li>Offsets are measured from the straight plan tangent. From the PC at STA 17+72 the plan bends left on a 1,061 ft radius to the exit. From about STA 18+50 the ground is a graded construction pad (about El 93 from RTK shots; extent approximate).</li>
     </ul>
